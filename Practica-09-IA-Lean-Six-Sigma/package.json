@@ -1,0 +1,55 @@
+{
+  "name": "ia-lean-six-sigma",
+  "version": "1.0.0",
+  "description": "IA LEAN SIX SIGMA",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "exe": "vite build && electron-builder --win portable --x64"
+  },
+  "keywords": [],
+  "author": "Dionicio Achachagua, Cesar Alonso",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "chart.js": "^4.6.2",
+    "chartjs-plugin-zoom": "^3.0.2",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "exceljs": "^4.4.0",
+    "katex": "^0.19.1",
+    "playwright-core": "^1.65.2",
+    "preact": "^11.2.0",
+    "sql.js": "^1.17.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "pe.uni.ge803u.ialeansixsigma",
+    "productName": "IA Lean Six Sigma",
+    "files": [
+      "dist/index.html",
+      "electron/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "11_IA_Lean_Six_Sigma.exe"
+    },
+    "asar": true,
+    "compression": "normal",
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ]
+  }
+}

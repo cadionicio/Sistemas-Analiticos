@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core'; import path from 'path';
+const ctx = await chromium.launchPersistentContext('/tmp/perfil-e2e', { executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], viewport: { width: 1440, height: 900 } });
+const p = await ctx.newPage(); p.on('console', m => console.log('console:', m.text()));
+await p.goto('file://' + path.resolve('dist/index.html')); await p.waitForSelector('.sel-proy');
+await p.click('.tab:has-text("DMAIC")'); await p.click('.paso:has-text("Medir")'); await p.waitForSelector('.grafico canvas');
+const box = await (await p.$('.grafico canvas')).boundingBox(); console.log(box);
+await p.evaluate(() => document.querySelector('.grafico canvas').addEventListener('click', () => console.log('click nativo recibido')));
+await p.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5); await p.waitForTimeout(300);
+console.log('detalle:', await p.$('.g-detalle') ? 'SI' : 'NO');
+await ctx.close();

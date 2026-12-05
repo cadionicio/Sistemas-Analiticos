@@ -1,0 +1,36 @@
+import { chromium } from 'playwright-core';
+import path from 'path';
+const html = 'file://' + path.resolve('dist/index.html'); const perfil = '/tmp/perfil-e2e'; const C = process.env.CAP ?? '/tmp/cap5/'; const W = Number(process.env.ANCHO ?? 1440); const R = 'src/recursos/';
+const log = (...a) => console.log(...a); const errs = []; let D = 0;
+async function abrir() { const ctx = await chromium.launchPersistentContext(perfil, { executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], viewport: { width: W, height: 860 }, acceptDownloads: true });
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !m.text().includes('ERR_') && errs.push(m.text())); await p.goto(html); await p.waitForSelector('.cab'); return { ctx, p }; }
+const des = async (p, n) => { const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (o > 0) log(`  ⚠ desborde ${n}: ${o}px`); D += o; };
+const foto = async (p, n, full = true) => { await p.waitForTimeout(150); await p.screenshot({ path: C + n + '.png', fullPage: full }); await des(p, n); };
+const tab = (p, t) => p.click(`.tab:has-text("${t}")`);
+let { ctx, p } = await abrir();
+log('1 Bienvenida:', await p.textContent('h1'), '| pestañas:', (await p.$$eval('.tab', t => t.map(x => x.textContent))).join(' · '), '| demos:', (await p.$$eval('.demo b', b => b.map(x => x.textContent))).join(', '));
+await foto(p, '01_bienvenida', false);
+await p.click('.demo:has-text("Universidad")'); await p.waitForSelector('.avance', { timeout: 30000 });
+log('2 Inicio:', await p.textContent('h1'), '| acción:', await p.textContent('.p-acc button')); await foto(p, '02_inicio');
+await p.click('.p-acc button.prim'); await p.waitForSelector('.herr');
+const avisos = [];
+for (let i = 0; i < 14; i++) { const t = (await p.textContent('.herr h2')).split(' (')[0];
+  if ([0, 3, 4, 6, 7, 8, 9, 10, 12].includes(i)) await foto(p, `03_${String(i + 1).padStart(2, '0')}_${t.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '_').slice(0, 24)}`);
+  await p.click('text=Marcar como revisado y continuar'); await p.waitForTimeout(200); const a = await p.$$eval('.aviso', x => x.map(y => y.textContent)); if (a.length) avisos.push(a[a.length - 1]); }
+log('3 Avisos de etapa:', avisos.filter(a => a.includes('Etapa') || a.includes('DMAIC')).join(' | '));
+log('4 Al terminar → pestaña:', await p.$eval('.tab.on', t => t.textContent), '|', await p.textContent('h1')); await foto(p, '04_resultados');
+const [d7] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar Excel 07')]); await d7.saveAs(C + d7.suggestedFilename());
+const [d8] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar Excel 08')]); await d8.saveAs(C + d8.suggestedFilename()); log('5 Exportados:', d7.suggestedFilename(), d8.suggestedFilename());
+await tab(p, 'Datos'); log('6 Archivos de prueba en la app:', (await p.$$eval('.archivos b', b => b.map(x => x.textContent))).length);
+await p.setInputFiles('input[type=file]', R + '05_PRUEBA_con_errores.xlsx'); await p.waitForSelector('.val-res'); log('7 Errores:', (await p.textContent('.val-res')).replace(/\s+/g, ' ')); await foto(p, '05_datos_errores');
+await p.setInputFiles('input[type=file]', R + '05_Demo1_corte2_datos_nuevos.xlsx'); await p.waitForSelector('.val-res.v-bien'); await p.click('text=Confirmar carga'); await p.waitForSelector('text=Comenzar DMAIC');
+log('8 Datos nuevos confirmados →', await p.textContent('.resultado'), '| botón siguiente: Comenzar DMAIC'); await foto(p, '06_datos_confirmado');
+await tab(p, 'Inicio'); log('9 Progreso tras datos nuevos:', await p.textContent('.av-num'), '| después:', await p.$eval('.kpi:nth-child(3) .kpi-v', e => e.textContent));
+await tab(p, 'Datos'); await p.setInputFiles('input[type=file]', R + '05_Demo2_Lavanderia_LAVACLIN.xlsx'); await p.waitForSelector('.val-res.v-bien'); await p.click('text=Confirmar carga'); await p.waitForSelector('text=Comenzar DMAIC');
+await p.click('text=Comenzar DMAIC'); await p.waitForSelector('.herr'); await p.click('.paso:has-text("Medir")'); await p.waitForSelector('.herr h2');
+log('10 Lavandería → Medir:', await p.textContent('.herr h2'), '|', (await p.textContent('.veredicto')).replace(/\s+/g, ' ').slice(0, 140)); await foto(p, '07_lavanderia_carta_xr');
+await p.click('.paso:has-text("Analizar")'); await p.click('.st:has-text("AMEF")'); log('11 Lavandería AMEF (sin hoja):', (await p.textContent('.veredicto')).replace(/\s+/g, ' ').slice(0, 90)); await foto(p, '08_lavanderia_sin_datos');
+log('12 Proyectos en el selector:', (await p.$$eval('.sel-proy option', o => o.map(x => x.textContent))).join(' | '));
+await tab(p, 'Inicio'); await foto(p, '09_lavanderia_inicio');
+await ctx.close(); ({ ctx, p } = await abrir()); await p.waitForSelector('.avance', { timeout: 20000 }); log('13 Reabrir: proyecto activo', await p.$eval('.sel-proy', s => s.selectedOptions[0].textContent));
+await ctx.close(); log('Desborde total px:', D, '| Errores JS:', errs.length ? errs : 'ninguno');

@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core'; import path from 'path';
+const ctx = await chromium.launchPersistentContext('/tmp/perfil-e2e', { executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], viewport: { width: 1440, height: 900 } });
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('file://' + path.resolve('dist/index.html')); await p.waitForSelector('.sel-proy');
+const uap = await p.$eval('.sel-proy', s => [...s.options].find(o => o.textContent.includes('UAP')).value); await p.selectOption('.sel-proy', uap);
+await p.click('.tab:has-text("DMAIC")'); await p.click('.paso:has-text("Medir")'); await p.waitForSelector('.g-chip');
+console.log('chips:', (await p.$$eval('.g-chip', c => c.map(x => x.textContent))).join(' | '));
+await p.hover('.g-chip:has-text("Línea central")'); await p.waitForTimeout(150); await p.screenshot({ path: '/tmp/cap5/10_hover_serie.png', clip: { x: 0, y: 560, width: 1440, height: 520 } });
+await p.mouse.move(5, 5); await p.click('.g-chip:has-text("Proporción")'); await p.waitForTimeout(150);
+console.log('aislada → visibles:', await p.evaluate(() => { const c = Object.values(window.Chart?.instances ?? {}); return 'ver captura'; }).catch(() => 'ok'), '| chip on:', await p.textContent('.g-chip.on'), '| botón Ver todas:', !!(await p.$('text=Ver todas')));
+const box = await (await p.$('.grafico canvas')).boundingBox();
+await p.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5); await p.waitForTimeout(150);
+console.log('detalle punto:', (await p.textContent('.g-detalle').catch(() => 'NO')).replace(/\s+/g, ' '));
+await p.screenshot({ path: '/tmp/cap5/11_serie_aislada_y_detalle.png', clip: { x: 0, y: 560, width: 1440, height: 560 } });
+await p.click('text=Ver todas'); await p.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5); await p.mouse.down(); await p.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200);
+console.log('ampliación → botón restablecer:', !!(await p.$('text=Restablecer ampliación')));
+await p.screenshot({ path: '/tmp/cap5/12_ampliado.png', clip: { x: 0, y: 560, width: 1440, height: 520 } });
+await ctx.close(); console.log('errores:', errs.length ? errs : 'ninguno');

@@ -18,7 +18,7 @@
 
 ## Acerca de
 
-Este repositorio reúne ocho sistemas desarrollados para el curso de **Sistemas Analíticos**. Cada uno resuelve un problema de gestión distinto (estrategia, modelo de negocio, abastecimiento, inventarios, costeo, distribución, mantenimiento y atención al cliente) y aplica las cuatro capas de la analítica:
+Este repositorio reúne nueve sistemas desarrollados para el curso de **Sistemas Analíticos**. Cada uno resuelve un problema de gestión distinto (estrategia, modelo de negocio, abastecimiento, inventarios, costeo, distribución, mantenimiento, atención al cliente y mejora de procesos) y aplica las cuatro capas de la analítica:
 
 | Capa | Pregunta que responde |
 |---|---|
@@ -41,30 +41,13 @@ Todos los sistemas funcionan **sin conexión a internet**, guardan sus datos en 
 | 06 | [**Distribución Alprosa**](Practica-06-Distribucion-Alprosa) | Logística y distribución multimodal | React · TypeScript · Electron |
 | 07 | [**Control de Paradas P-01**](Practica-07-Control-Paradas-Peletizadora) | Mantenimiento industrial | JavaScript · Electron |
 | 08 | [**Gestión de Incidencias Cineplanet**](Practica-08-Gestion-Incidencias-Cineplanet) | Atención al cliente · Design Thinking | JavaScript · Python · pywebview |
+| 09 | [**IA Lean Six Sigma**](Practica-09-IA-Lean-Six-Sigma) | Mejora de procesos · DMAIC | TypeScript · Preact · Electron |
 
 Cada carpeta tiene su propio README con las funcionalidades, la tecnología usada y los pasos para ejecutarlo.
 
 ## Próximamente
 
-Dos proyectos están en construcción. Son los más ambiciosos del repositorio hasta ahora.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 09 · IA Lean Six Sigma
-
-![Estado](https://img.shields.io/badge/estado-en%20construcción-orange?style=flat-square)
-![Llega](https://img.shields.io/badge/llega-03%20dic%202026-blueviolet?style=flat-square)
-
-¿Cuánto dinero pierde una organización por un proceso que nadie ha medido bien?
-
-Un sistema que guía paso a paso por las cinco etapas de **DMAIC** (Definir, Medir, Analizar, Mejorar, Controlar), aplica las herramientas estadísticas de cada etapa sobre datos reales y termina con lo que importa: **cuánto se ahorra** al implementar la mejora.
-
-Sirve para cualquier tipo de organización. La pregunta es qué encontrará en la tuya.
-
-</td>
-<td width="50%" valign="top">
+El proyecto final está en construcción. Es el más ambicioso del repositorio.
 
 ### Monografía · ERP System Basic
 
@@ -79,11 +62,7 @@ Y por encima de todo, una **IA que aprende de los datos de la empresa**, propone
 
 El proyecto final del curso. Vuelve el 10 de diciembre.
 
-</td>
-</tr>
-</table>
-
-> ⭐ Dale una estrella al repositorio o haz clic en **Watch** para enterarte cuando lleguen.
+> ⭐ Dale una estrella al repositorio o haz clic en **Watch** para enterarte cuando llegue.
 
 ## Estructura del repositorio
 
@@ -96,7 +75,8 @@ Sistemas-Analiticos/
 ├── Practica-05-Costeo-Cadena-Suministro/
 ├── Practica-06-Distribucion-Alprosa/
 ├── Practica-07-Control-Paradas-Peletizadora/
-└── Practica-08-Gestion-Incidencias-Cineplanet/
+├── Practica-08-Gestion-Incidencias-Cineplanet/
+└── Practica-09-IA-Lean-Six-Sigma/
 ```
 
 ## Nota sobre los datos
